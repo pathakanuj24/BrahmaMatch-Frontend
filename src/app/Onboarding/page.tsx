@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import { API_BASE } from "@/lib/config";
+import { getAuthToken, clearSession } from "@/lib/session";
 
 /**
  * Full onboarding page with all fields matching ProfileIn Pydantic schema.
@@ -12,7 +14,7 @@ import Navbar from "@/components/Navbar";
  */
 
 /* --------------------------- Configuration --------------------------- */
-const BACKEND_BASE = "http://localhost:8000";
+const BACKEND_BASE = API_BASE;
 const UPLOAD_PROFILE_ENDPOINT = `${BACKEND_BASE}/user/profile/upload-profile-image`;
 const UPLOAD_GALLERY_ENDPOINT = `${BACKEND_BASE}/user/profile/upload-gallery-image`;
 const CREATE_PROFILE_ENDPOINT = `${BACKEND_BASE}/user/createProfile`;
@@ -36,9 +38,6 @@ const SALARY_OPTIONS = [
 const ALL_INTERESTS = ["Sports", "Tech", "Music", "Travel", "Cooking", "Reading", "Photography", "Fitness", "Art"];
 
 /* ----------------------------- Helpers ------------------------------- */
-function getAuthToken(): string | null {
-  return localStorage.getItem("authToken") || localStorage.getItem("auth-token") || null;
-}
 
 function makeAbsoluteUrl(pathOrUrl?: string | null) {
   if (!pathOrUrl) return pathOrUrl;
@@ -52,7 +51,15 @@ function makeAbsoluteUrl(pathOrUrl?: string | null) {
   }
 }
 
-function extractUrlFromUploadResponse(obj: any): string | undefined {
+type UploadResponse = {
+  full_url?: string;
+  url?: string;
+  path?: string;
+  location?: string;
+  data?: { url?: string; full_url?: string };
+} | null | undefined;
+
+function extractUrlFromUploadResponse(obj: UploadResponse): string | undefined {
   if (!obj) return undefined;
   return obj.full_url || obj.url || obj.path || obj.location || obj.data?.url || obj.data?.full_url;
 }
@@ -125,8 +132,7 @@ export default function Onboarding() {
       });
 
       if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("auth-token");
+        clearSession();
         router.replace("/login");
         return;
       }
@@ -378,10 +384,9 @@ export default function Onboarding() {
               setProfilePreview(absoluteUrl);
             }
           }
-        } catch (err: any) {
-          if (err?.message === "unauthenticated") {
-            localStorage.removeItem("authToken");
-            localStorage.removeItem("auth-token");
+        } catch (err) {
+          if (err instanceof Error && err.message === "unauthenticated") {
+            clearSession();
             saveDraft();
             router.replace("/login");
             setLoading(false);
@@ -402,10 +407,9 @@ export default function Onboarding() {
             const absoluteUrl = makeAbsoluteUrl(u);
             if (absoluteUrl) hostedGallery.push(absoluteUrl);
           }
-        } catch (err: any) {
-          if (err?.message === "unauthenticated") {
-            localStorage.removeItem("authToken");
-            localStorage.removeItem("auth-token");
+        } catch (err) {
+          if (err instanceof Error && err.message === "unauthenticated") {
+            clearSession();
             saveDraft();
             router.replace("/login");
             setLoading(false);
@@ -417,7 +421,7 @@ export default function Onboarding() {
       setServerGalleryUrls(hostedGallery);
 
       // 3) Build payload for createProfile: use server-hosted URLs for images
-      const payload: any = {
+      const payload: Record<string, unknown> = {
         full_name: fullName || undefined,
         fathers_name: fathersName || undefined,
         mothers_name: mothersName || undefined,
@@ -453,8 +457,7 @@ export default function Onboarding() {
 
       console.log("createProfile status:", createRes.status);
       if (createRes.status === 401 || createRes.status === 403) {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("auth-token");
+        clearSession();
         saveDraft();
         setMessage("Session expired. Please login again.");
         router.replace("/login");
@@ -477,9 +480,9 @@ export default function Onboarding() {
         localStorage.setItem("userProfile", JSON.stringify(payload));
       } catch {}
       router.replace("/Dashboard");
-    } catch (err: any) {
+    } catch (err) {
       console.error("finishOnboarding err:", err);
-      setMessage(err?.message || "Unexpected error while saving profile.");
+      setMessage(err instanceof Error ? err.message : "Unexpected error while saving profile.");
     } finally {
       setLoading(false);
     }
@@ -525,17 +528,17 @@ export default function Onboarding() {
 
                   <div>
                     <label className="block text-sm font-semibold text-[#121212]">Age</label>
-                    <input type="number" value={age as any} onChange={(e) => setAge(e.target.value === "" ? "" : Number(e.target.value))} placeholder="Age" className="mt-2 w-full rounded-md border border-black/10 px-3 py-2.5 focus:ring-2 focus:ring-[#851E3E] outline-none bg-white text-sm sm:text-base" />
+                    <input type="number" value={age} onChange={(e) => setAge(e.target.value === "" ? "" : Number(e.target.value))} placeholder="Age" className="mt-2 w-full rounded-md border border-black/10 px-3 py-2.5 focus:ring-2 focus:ring-[#851E3E] outline-none bg-white text-sm sm:text-base" />
                   </div>
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-semibold text-[#121212]">Father's name</label>
+                    <label className="block text-sm font-semibold text-[#121212]">Father&apos;s name</label>
                     <input value={fathersName} onChange={(e) => setFathersName(e.target.value)} className="mt-2 w-full rounded-md border border-black/10 px-3 py-2.5 focus:ring-2 focus:ring-[#851E3E] outline-none bg-white text-sm sm:text-base" />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#121212]">Mother's name</label>
+                    <label className="block text-sm font-semibold text-[#121212]">Mother&apos;s name</label>
                     <input value={mothersName} onChange={(e) => setMothersName(e.target.value)} className="mt-2 w-full rounded-md border border-black/10 px-3 py-2.5 focus:ring-2 focus:ring-[#851E3E] outline-none bg-white text-sm sm:text-base" />
                   </div>
                 </div>

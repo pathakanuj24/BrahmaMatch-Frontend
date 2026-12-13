@@ -1,74 +1,62 @@
-"use client";
-import Image from "next/image";
-
-const stories = [
+const STORIES = [
   {
-    text: "The location-based suggestions helped me discover someone from my hometown. We connected instantly. Also, I felt completely safe with the platform's privacy settings and verified profiles.",
+    text: "I wanted someone who shares the same values. With this platform, I finally felt understood everywhere. We matched in just a month and we’re planning our engagement!",
+    name: "Kavya, 28",
+    location: "Jaipur",
+  },
+  {
+    text: "The location-based suggestions helped me discover someone from my hometown. We connected instantly. Also, I felt completely safe with the platform’s privacy settings and verified profiles.",
     name: "Rohit, 32",
     location: "Udaipur",
-    avatar: "https://placehold.co/80x80/png?text=R",
   },
   {
     text: "Being part of a community-first matchmaking experience made all the difference. The suggestions were thoughtful, and the whole process felt more human than algorithmic.",
     name: "Sneha, 27",
     location: "Chennai",
-    avatar: "https://placehold.co/80x80/png?text=S",
   },
   {
-    text: "I was initially skeptical about online matchmaking, but BrahmaMatch changed my perspective. I found someone who understands me and shares my values.",
+    text: "I was initially skeptical about online matchmaking, but this changed my perspective. I found someone who understands me and shares my values and dreams.",
     name: "Rohit M.",
     location: "Delhi",
-    avatar: "https://placehold.co/80x80/png?text=M",
-  },
-  {
-    text: "We met on BrahmaMatch and within months realized we were made for each other. Today we are happily married!",
-    name: "Kavya & Amit",
-    location: "Jaipur",
-    avatar: "https://placehold.co/80x80/png?text=K",
   },
 ];
 
+function Avatar({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-sm font-medium text-maroon"
+    >
+      {name.charAt(0)}
+    </span>
+  );
+}
+
 export default function Stories() {
   return (
-    <section className="w-full bg-background py-20 overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
-        {/* Section Title */}
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#121212] mb-10 sm:mb-14">
-          Stories That Started Here
-        </h2>
+    <section id="stories" className="scroll-mt-20 bg-paper py-16 sm:py-24">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <h2 className="text-xl font-medium text-ink sm:text-[22px]">Stories That Started Here</h2>
 
-        {/* Scrolling Container */}
-        <div className="relative w-full overflow-hidden">
-          <div className="flex animate-marquee gap-4 sm:gap-6 lg:gap-8 overflow-x-auto scrollbar-hide">
-            {[...stories, ...stories].map((story, idx) => (
-              <div
-                key={idx}
-                className="bg-[#F7F5F3] p-4 sm:p-6 md:p-8 lg:p-10 rounded-xl shadow-lg 
-                           w-[260px] sm:w-[320px] md:w-[400px] lg:w-[500px] flex-shrink-0"
+        <div className="marquee fade-edges mt-8 overflow-hidden sm:mt-10" style={{ ["--marquee-duration" as string]: "45s" }}>
+          <ul className="marquee-track gap-5 sm:gap-6">
+            {[...STORIES, ...STORIES].map((s, i) => (
+              <li
+                key={i}
+                aria-hidden={i >= STORIES.length}
+                className="flex w-[280px] shrink-0 flex-col justify-between rounded-sm bg-sand p-6 sm:w-[380px] sm:p-7"
               >
-                <p className="text-sm sm:text-base md:text-lg leading-relaxed text-[#121212]/90 mb-4 sm:mb-6">
-                  “{story.text}”
-                </p>
-                <div className="flex items-center gap-3 sm:gap-4">
-                  <Image
-                    src={story.avatar}
-                    alt={story.name}
-                    width={40}
-                    height={40}
-                    className="sm:w-[50px] sm:h-[50px] md:w-[60px] md:h-[60px] rounded-full"
-                  />
-                  <div>
-                    <p className="font-semibold text-sm sm:text-base md:text-lg text-[#121212]">
-                      {story.name}
-                    </p>
-                    <p className="text-xs sm:text-sm text-[#121212]/70">
-                      {story.location}
-                    </p>
+                <p className="text-[13px] leading-relaxed text-ink/90">&ldquo;{s.text}&rdquo;</p>
+                <div className="mt-6 flex items-center gap-3">
+                  <Avatar name={s.name} />
+                  <div className="leading-tight">
+                    <p className="text-[13px] font-medium text-ink">{s.name}</p>
+                    <p className="mt-1 text-xs text-ink/70">{s.location}</p>
                   </div>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>

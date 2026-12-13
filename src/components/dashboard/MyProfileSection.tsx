@@ -2,15 +2,44 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { API_BASE } from "@/lib/config";
+import { getAuthToken, clearSession } from "@/lib/session";
 
-// Helper function to get auth token
-function getAuthToken(): string | null {
-  return localStorage.getItem("authToken") || localStorage.getItem("auth-token") || null;
-}
+type Profile = {
+  full_name?: string;
+  age?: number;
+  height?: number;
+  birth_place?: string;
+  education?: string;
+  fathers_name?: string;
+  mothers_name?: string;
+  home_town?: string;
+  gotra?: string;
+  mama_pariwar?: string;
+  manglik?: boolean;
+  interests?: string[];
+  gallery_images?: string[];
+  profile_image?: string;
+  job_employer?: string;
+  job_designation?: string;
+  job_location?: string;
+  salary_range?: string;
+  about_me?: string;
+  verified?: boolean;
+  created_at?: string;
+  updated_at?: string;
+  profile_stats?: {
+    profile_completion?: number;
+    profile_views?: number;
+    matches?: number;
+    likes_received?: number;
+  };
+};
+
 
 export default function MyProfileSection() {
   const router = useRouter();
-  const [profileData, setProfileData] = useState<any>(null);
+  const [profileData, setProfileData] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
 
@@ -28,7 +57,7 @@ export default function MyProfileSection() {
         return;
       }
 
-      const response = await fetch('http://localhost:8000/user/myProfile', {
+      const response = await fetch(`${API_BASE}/user/myProfile`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -36,8 +65,7 @@ export default function MyProfileSection() {
       });
 
       if (response.status === 401 || response.status === 403) {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("auth-token");
+        clearSession();
         router.replace("/login");
         return;
       }
@@ -282,11 +310,11 @@ export default function MyProfileSection() {
           <ProfileSection title="Family Information" icon="👨‍👩‍👧‍👦" content={
             <div className="space-y-3 text-sm">
               <div>
-                <span className="font-medium text-slate-600">Father's Name:</span>
+                <span className="font-medium text-slate-600">Father&apos;s Name:</span>
                 <p className="text-slate-700">{profileData.fathers_name || 'Not provided'}</p>
               </div>
               <div>
-                <span className="font-medium text-slate-600">Mother's Name:</span>
+                <span className="font-medium text-slate-600">Mother&apos;s Name:</span>
                 <p className="text-slate-700">{profileData.mothers_name || 'Not provided'}</p>
               </div>
               <div>

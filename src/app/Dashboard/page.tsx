@@ -8,6 +8,8 @@ import AnalyticsSection from "@/components/dashboard/AnalyticsSection";
 import ProfileCard, { UserProfile } from "@/components/dashboard/ProfileCard";
 import ProfileDetailPanel from "@/components/dashboard/ProfileDetailPanel";
 import MyProfileSection from "@/components/dashboard/MyProfileSection";
+import { API_BASE } from "@/lib/config";
+import { getAuthToken, clearSession } from "@/lib/session";
 
 /**
  * BrahmaMatch — Comprehensive Dashboard with Analytics
@@ -72,7 +74,7 @@ export default function Dashboard() {
         // router.replace("/login");
         return;
       }
-      const res = await fetch("http://localhost:8000/user/myProfile", {
+      const res = await fetch(`${API_BASE}/user/myProfile`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -90,7 +92,7 @@ export default function Dashboard() {
     try {
       setLoadingProfiles(true);
       const token = getAuthToken();
-      const res = await fetch("http://localhost:8000/user/profiles", {
+      const res = await fetch(`${API_BASE}/user/profiles`, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       if (res.ok) {
@@ -113,7 +115,7 @@ export default function Dashboard() {
     try {
       setLoadingAnalytics(true);
       const token = getAuthToken();
-      const res = await fetch("http://localhost:8000/user/analytics", {
+      const res = await fetch(`${API_BASE}/user/analytics`, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       if (res.ok) {
@@ -136,8 +138,7 @@ export default function Dashboard() {
   }
 
   function handleLogout() {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("auth-token");
+    clearSession();
     router.replace("/login");
   }
 
@@ -340,9 +341,5 @@ export default function Dashboard() {
   );
 }
 
-// Helper function to get auth token
-function getAuthToken(): string | null {
-  return localStorage.getItem("authToken") || localStorage.getItem("auth-token") || null;
-}
 
 
